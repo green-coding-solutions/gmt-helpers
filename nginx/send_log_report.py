@@ -224,3 +224,5 @@ if __name__ == '__main__':
         )
     except Exception as exception: #pylint: disable=broad-except
         error_helpers.log_error('Base exception occurred in send_nginx_logs.py: ', exception=exception)
+    finally:
+        DB().shutdown()

@@ -61,3 +61,5 @@ if __name__ == '__main__':
 
     except Exception as exception: #pylint: disable=broad-except
         error_helpers.log_error('Base exception occurred in GMT Helpers db/check_consistency.py: ', exception=exception)
+    finally:
+        DB().shutdown()
