@@ -20,6 +20,7 @@ SELECT runs.name, runs.machine_id, warnings.message,warnings.created_at
 FROM warnings
 JOIN runs on runs.id = warnings.run_id
 WHERE warnings.created_at > NOW() - INTERVAL '25 HOURS'
+AND runs.failed = FALSE
 
 ######
 
