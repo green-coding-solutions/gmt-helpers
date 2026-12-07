@@ -15,6 +15,34 @@ WHERE
 
 ######
 
+-- check for IRQs. cpu_stats_procfs_system 'irq' (Ratio * 10000) must always be 0 on measurement machines
+SELECT r.id, r.name, r.machine_id, MAX(mv.value) AS irq_max, SUM(mv.value) AS irq_sum
+FROM measurement_metrics as mm
+JOIN measurement_values as mv ON mv.measurement_metric_id = mm.id
+JOIN runs as r ON mm.run_id = r.id
+WHERE
+    mm.metric = 'cpu_stats_procfs_system'
+    AND mm.detail_name = 'irq'
+    AND mv.value > 0
+    AND r.created_at > NOW() - INTERVAL '25 HOURS'
+GROUP BY r.id, r.name, r.machine_id
+
+######
+
+-- check for too many SoftIRQs. Sum of cpu_stats_procfs_system 'softirq' (Ratio * 10000) over the whole run must stay < 20000
+SELECT r.id, r.name, r.machine_id, MAX(mv.value) AS softirq_max, SUM(mv.value) AS softirq_sum
+FROM measurement_metrics as mm
+JOIN measurement_values as mv ON mv.measurement_metric_id = mm.id
+JOIN runs as r ON mm.run_id = r.id
+WHERE
+    mm.metric = 'cpu_stats_procfs_system'
+    AND mm.detail_name = 'softirq'
+    AND r.created_at > NOW() - INTERVAL '25 HOURS'
+GROUP BY r.id, r.name, r.machine_id
+HAVING SUM(mv.value) >= 20000
+
+######
+
 -- check for new warnings in DB
 SELECT runs.name, runs.machine_id, warnings.message,warnings.created_at
 FROM warnings
